@@ -31,15 +31,15 @@ export default function ResultCard({ plan, loading, error }) {
 		: defaultPlan.govtSchemes;
 
 	const meals = [
-		{ label: "Breakfast", value: activePlan.breakfast, icon: Sunrise },
-		{ label: "Lunch", value: activePlan.lunch, icon: Sun },
-		{ label: "Dinner", value: activePlan.dinner, icon: Moon },
+		{ label: "Breakfast", value: formatValue(activePlan.breakfast), icon: Sunrise },
+		{ label: "Lunch", value: formatValue(activePlan.lunch), icon: Sun },
+		{ label: "Dinner", value: formatValue(activePlan.dinner), icon: Moon },
 	];
 
 	const wellness = [
-		{ label: "Exercise", value: activePlan.exercise, icon: Dumbbell },
-		{ label: "Water intake", value: activePlan.waterIntake, icon: Droplet },
-		{ label: "Estimated daily cost", value: activePlan.estimatedCost, icon: Banknote },
+		{ label: "Exercise", value: formatValue(activePlan.exercise), icon: Dumbbell },
+		{ label: "Water intake", value: formatValue(activePlan.waterIntake), icon: Droplet },
+		{ label: "Estimated daily cost", value: formatValue(activePlan.estimatedCost), icon: Banknote },
 	];
 
 	return (
@@ -141,7 +141,7 @@ export default function ResultCard({ plan, loading, error }) {
 }
 
 function TypingText({ text, play }) {
-	const safeText = text || "";
+	const safeText = text === undefined || text === null ? "" : String(text);
 	const [displayed, setDisplayed] = useState(safeText);
 
 	useEffect(() => {
@@ -164,4 +164,17 @@ function TypingText({ text, play }) {
 	}, [safeText, play]);
 
 	return <span className="transition-opacity duration-300">{displayed}</span>;
+}
+
+function formatValue(value) {
+	if (Array.isArray(value)) {
+		return value.join(", ");
+	}
+	if (value && typeof value === "object") {
+		const entries = Object.entries(value)
+			.map(([key, val]) => `${key}: ${val}`)
+			.join(" | ");
+		return entries || JSON.stringify(value);
+	}
+	return value === undefined || value === null ? "" : String(value);
 }
