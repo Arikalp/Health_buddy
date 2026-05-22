@@ -62,7 +62,7 @@ export default function Page() {
         <header className="flex flex-col gap-6">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-1.5 text-sm font-medium text-emerald-700 shadow-sm">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            SwasthyaMitra AI Health Assistant
+            SehatSaathi AI Health Assistant
           </div>
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl font-semibold leading-tight text-slate-900 sm:text-5xl">
