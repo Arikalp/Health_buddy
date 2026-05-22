@@ -1,8 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
 	Banknote,
 	ClipboardList,
 	Droplet,
 	Dumbbell,
+	HeartPulse,
 	Loader2,
 	Landmark,
 	Moon,
@@ -52,11 +56,21 @@ export default function ResultCard({ plan, loading, error }) {
 						Balanced meals, steady energy, and practical movement goals.
 					</p>
 				</div>
+				<span className="rounded-2xl bg-emerald-100 p-2 text-emerald-700">
+					<HeartPulse className="h-5 w-5" />
+				</span>
 			</div>
 
 			{loading && (
-				<div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 text-sm font-medium text-emerald-700">
-					<Loader2 className="h-4 w-4 animate-spin" /> Generating your plan...
+				<div className="space-y-3">
+					<div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 text-sm font-medium text-emerald-700">
+						<Loader2 className="h-4 w-4 animate-spin" /> Generating your plan...
+					</div>
+					<div className="space-y-3 animate-pulse">
+						<div className="h-20 rounded-2xl bg-emerald-100/70" />
+						<div className="h-16 rounded-2xl bg-emerald-100/60" />
+						<div className="h-16 rounded-2xl bg-emerald-100/60" />
+					</div>
 				</div>
 			)}
 
@@ -72,14 +86,16 @@ export default function ResultCard({ plan, loading, error }) {
 					return (
 						<div
 							key={item.label}
-							className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4"
+							className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-100"
 						>
 							<span className="rounded-xl bg-white p-2 text-emerald-700 shadow-sm">
 								<Icon className="h-5 w-5" />
 							</span>
 							<div>
 								<p className="text-sm font-semibold text-slate-900">{item.label}</p>
-								<p className="text-sm leading-6 text-slate-600">{item.value}</p>
+								<p className="text-sm leading-6 text-slate-600">
+									<TypingText text={item.value} play={!loading} />
+								</p>
 							</div>
 						</div>
 					);
@@ -92,18 +108,20 @@ export default function ResultCard({ plan, loading, error }) {
 					return (
 						<div
 							key={item.label}
-							className="flex flex-col gap-2 rounded-2xl border border-emerald-100 bg-white p-4"
+							className="flex flex-col gap-2 rounded-2xl border border-emerald-100 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-100"
 						>
 							<span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
 								<Icon className="h-4 w-4" /> {item.label}
 							</span>
-							<p className="text-sm text-slate-700">{item.value}</p>
+							<p className="text-sm text-slate-700">
+								<TypingText text={item.value} play={!loading} />
+							</p>
 						</div>
 					);
 				})}
 			</div>
 
-			<div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+			<div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-100">
 				<div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
 					<Landmark className="h-4 w-4" /> Govt schemes to explore
 				</div>
@@ -120,4 +138,30 @@ export default function ResultCard({ plan, loading, error }) {
 			</div>
 		</div>
 	);
+}
+
+function TypingText({ text, play }) {
+	const safeText = text || "";
+	const [displayed, setDisplayed] = useState(safeText);
+
+	useEffect(() => {
+		if (!play) {
+			setDisplayed(safeText);
+			return;
+		}
+
+		let index = 0;
+		setDisplayed("");
+		const interval = setInterval(() => {
+			index += 1;
+			setDisplayed(safeText.slice(0, index));
+			if (index >= safeText.length) {
+				clearInterval(interval);
+			}
+		}, 14);
+
+		return () => clearInterval(interval);
+	}, [safeText, play]);
+
+	return <span className="transition-opacity duration-300">{displayed}</span>;
 }

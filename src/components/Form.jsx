@@ -137,8 +137,9 @@ export default function Form({ onSubmit, loading }) {
 			<button
 				type="submit"
 				disabled={loading}
-				className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+				className="group relative flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-emerald-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-70"
 			>
+				<span className="pointer-events-none absolute inset-0 rounded-2xl bg-emerald-500/10 opacity-0 blur transition-opacity duration-300 group-hover:opacity-100" />
 				{loading ? (
 					<>
 						<Loader2 className="h-4 w-4 animate-spin" /> Generating...
