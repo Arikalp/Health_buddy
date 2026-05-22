@@ -3,35 +3,41 @@ import {
 	ClipboardList,
 	Droplet,
 	Dumbbell,
+	Loader2,
 	Landmark,
 	Moon,
 	Sunrise,
 	Sun,
 } from "lucide-react";
 
-const plan = {
+const defaultPlan = {
 	breakfast: "Poha with peanuts, sprouted moong, and mint chaas",
 	lunch: "2 rotis, arhar dal, seasonal sabzi, cucumber salad",
-	dinner: "Mixed veg khichdi with curd and sautéed greens",
+	dinner: "Mixed veg khichdi with curd and sauteed greens",
 	exercise: "30 min brisk walk + 10 min mobility stretches",
-	water: "2.5 - 3 L with 1 glass before each meal",
-	cost: "INR 180 - 220 per day",
-	schemes: ["Ayushman Bharat", "Fit India Movement", "Poshan Abhiyaan"],
+	waterIntake: "2.5 - 3 L with 1 glass before each meal",
+	estimatedCost: "INR 180 - 220 per day",
+	govtSchemes: ["Ayushman Bharat", "Fit India Movement", "Poshan Abhiyaan"],
 };
 
-const meals = [
-	{ label: "Breakfast", value: plan.breakfast, icon: Sunrise },
-	{ label: "Lunch", value: plan.lunch, icon: Sun },
-	{ label: "Dinner", value: plan.dinner, icon: Moon },
-];
+export default function ResultCard({ plan, loading, error }) {
+	const activePlan = plan || defaultPlan;
+	const schemes = Array.isArray(activePlan.govtSchemes)
+		? activePlan.govtSchemes
+		: defaultPlan.govtSchemes;
 
-const wellness = [
-	{ label: "Exercise", value: plan.exercise, icon: Dumbbell },
-	{ label: "Water intake", value: plan.water, icon: Droplet },
-	{ label: "Estimated daily cost", value: plan.cost, icon: Banknote },
-];
+	const meals = [
+		{ label: "Breakfast", value: activePlan.breakfast, icon: Sunrise },
+		{ label: "Lunch", value: activePlan.lunch, icon: Sun },
+		{ label: "Dinner", value: activePlan.dinner, icon: Moon },
+	];
 
-export default function ResultCard() {
+	const wellness = [
+		{ label: "Exercise", value: activePlan.exercise, icon: Dumbbell },
+		{ label: "Water intake", value: activePlan.waterIntake, icon: Droplet },
+		{ label: "Estimated daily cost", value: activePlan.estimatedCost, icon: Banknote },
+	];
+
 	return (
 		<div className="flex h-full flex-col gap-6">
 			<div className="flex items-start justify-between gap-3">
@@ -47,6 +53,18 @@ export default function ResultCard() {
 					</p>
 				</div>
 			</div>
+
+			{loading && (
+				<div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 text-sm font-medium text-emerald-700">
+					<Loader2 className="h-4 w-4 animate-spin" /> Generating your plan...
+				</div>
+			)}
+
+			{error && (
+				<div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+					{error}
+				</div>
+			)}
 
 			<div className="space-y-4">
 				{meals.map((item) => {
@@ -90,7 +108,7 @@ export default function ResultCard() {
 					<Landmark className="h-4 w-4" /> Govt schemes to explore
 				</div>
 				<div className="mt-3 flex flex-wrap gap-2">
-					{plan.schemes.map((scheme) => (
+					{schemes.map((scheme) => (
 						<span
 							key={scheme}
 							className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm"

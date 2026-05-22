@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Form from "@/src/components/Form";
 import ResultCard from "@/src/components/ResultCard";
 import { HeartPulse, ShieldCheck, Sparkles } from "lucide-react";
@@ -21,6 +24,35 @@ const highlights = [
 ];
 
 export default function Page() {
+  const [plan, setPlan] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleGenerate = async (payload) => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const info = await response.json().catch(() => null);
+        throw new Error(info?.error || "Unable to generate a plan.");
+      }
+
+      const data = await response.json();
+      setPlan(data);
+    } catch (err) {
+      setError(err?.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-white via-emerald-50 to-emerald-100">
       <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-emerald-200/60 blur-3xl" />
@@ -70,11 +102,11 @@ export default function Page() {
                 Share a few basics and we will craft a healthy day plan just for you.
               </p>
             </div>
-            <Form />
+            <Form onSubmit={handleGenerate} loading={loading} />
           </div>
 
           <div className="rounded-3xl border border-emerald-100 bg-white/95 p-6 shadow-xl shadow-emerald-100/60 sm:p-8">
-            <ResultCard />
+            <ResultCard plan={plan} loading={loading} error={error} />
           </div>
         </section>
       </div>
